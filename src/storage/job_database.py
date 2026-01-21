@@ -327,6 +327,57 @@ class JobDatabase:
                 stats[row[0] or "not_applied"] = row[1]
         return stats
 
+    async def get_pending_jobs(self, limit: int = 50) -> list[JobPosting]:
+        query = """
+            SELECT j.* FROM jobs j
+            LEFT JOIN matches m ON j.id = m.job_id
+            WHERE m.job_id IS NULL
+            ORDER BY j.scraped_date DESC
+            LIMIT ?
+        """
+        results = []
+        async with self._connection.execute(query, (limit,)) as cursor:
+            async for row in cursor:
+                results.append(self._row_to_job(row))
+        return results
+
+    async def get_jobs_and_matches(
+        self, limit: int = 100, include_pending: bool = True, include_dismissed: bool = False
+    ) -> list[tuple[JobPosting, MatchResult | None]]:
+        results = []
+
+        if include_pending:
+            query = """
+                SELECT j.*, m.* FROM jobs j
+                LEFT JOIN matches m ON j.id = m.job_id
+                WHERE (m.dismissed IS NULL OR m.dismissed = 0)
+                AND (m.applied IS NULL OR m.applied = 0)
+            """
+            if not include_dismissed:
+                query += " AND (m.dismissed IS NULL OR m.dismissed = 0)"
+            query += " ORDER BY COALESCE(m.priority_score, 0) DESC LIMIT ?"
+        else:
+            query = """
+                SELECT j.*, m.* FROM jobs j
+                JOIN matches m ON j.id = m.job_id
+                WHERE m.applied = 0
+            """
+            if not include_dismissed:
+                query += " AND m.dismissed = 0"
+            query += " ORDER BY m.priority_score DESC LIMIT ?"
+
+        async with self._connection.execute(query, (limit,)) as cursor:
+            async for row in cursor:
+                job = self._row_to_job(row[:15])
+                match_data = row[15:]
+                if match_data[0] is not None:
+                    match = self._row_to_match(match_data)
+                else:
+                    match = None
+                results.append((job, match))
+
+        return results
+
     def _row_to_job(self, row: tuple) -> JobPosting:
         from datetime import datetime
 

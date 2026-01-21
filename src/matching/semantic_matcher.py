@@ -1,8 +1,9 @@
 import asyncio
 import json
-import subprocess
+import re
 from dataclasses import dataclass
 
+import httpx
 from loguru import logger
 
 from src.contracts import JobPosting, MatchResult, UserProfile
@@ -10,8 +11,26 @@ from src.contracts import JobPosting, MatchResult, UserProfile
 
 @dataclass
 class MatcherConfig:
-    claude_delay_seconds: float = 2.0
-    timeout_seconds: int = 60
+    model: str = "gemma3:12b"
+    ollama_url: str = "http://localhost:11434"
+    request_delay_seconds: float = 2.0
+    timeout_seconds: int = 120
+
+
+class OllamaClient:
+    def __init__(self, base_url: str, timeout: int):
+        self.base_url = base_url.rstrip("/")
+        self.timeout = timeout
+
+    async def generate(self, model: str, prompt: str) -> str:
+        url = f"{self.base_url}/api/generate"
+        payload = {"model": model, "prompt": prompt, "stream": False}
+
+        async with httpx.AsyncClient(timeout=self.timeout) as client:
+            response = await client.post(url, json=payload)
+            response.raise_for_status()
+            data = response.json()
+            return data.get("response", "")
 
 
 class SemanticMatcher:
@@ -19,30 +38,43 @@ class SemanticMatcher:
         self.profile = profile
         self.config = config or MatcherConfig()
         self._last_call_time: float = 0
+        self._client = OllamaClient(self.config.ollama_url, self.config.timeout_seconds)
 
     async def evaluate(self, job: JobPosting) -> MatchResult:
         await self._rate_limit()
 
+        logger.info(f"Evaluating job: {job.title} at {job.company} (ID: {job.id})")
         prompt = self._build_prompt(job)
 
         try:
-            response = await self._query_claude(prompt)
-            return self._parse_response(job.id, response)
+            response = await self._query_ollama(prompt)
+            result = self._parse_response(job.id, response)
+            logger.info(f"Match result for {job.id}: score={result.score:.2f}")
+            return result
+        except httpx.ConnectError:
+            logger.error("Ollama is not running or not reachable")
+            return self._default_error_result(job.id, "Ollama connection failed")
+        except httpx.TimeoutException:
+            logger.error("Ollama request timed out")
+            return self._default_error_result(job.id, "Ollama request timed out")
         except Exception as e:
-            logger.error(f"Failed to evaluate job {job.id}: {e}")
-            return MatchResult(
-                job_id=job.id,
-                score=0.0,
-                reasoning=f"Evaluation failed: {str(e)}",
-            )
+            logger.error(f"Failed to evaluate job {job.id}: {e}", exc_info=True)
+            return self._default_error_result(job.id, str(e))
+
+    def _default_error_result(self, job_id: str, reason: str) -> MatchResult:
+        return MatchResult(
+            job_id=job_id,
+            score=0.0,
+            reasoning=f"Evaluation failed: {reason}",
+        )
 
     async def _rate_limit(self) -> None:
         import time
 
         current_time = time.time()
         elapsed = current_time - self._last_call_time
-        if elapsed < self.config.claude_delay_seconds:
-            await asyncio.sleep(self.config.claude_delay_seconds - elapsed)
+        if elapsed < self.config.request_delay_seconds:
+            await asyncio.sleep(self.config.request_delay_seconds - elapsed)
         self._last_call_time = time.time()
 
     def _build_prompt(self, job: JobPosting) -> str:
@@ -97,39 +129,24 @@ Respond ONLY with valid JSON (no markdown, no explanation outside JSON):
   "bridge_suggestions": ["how to frame experience to bridge gaps"]
 }}"""
 
-    async def _query_claude(self, prompt: str) -> str:
-        loop = asyncio.get_event_loop()
-        return await loop.run_in_executor(None, self._run_claude_cli, prompt)
-
-    def _run_claude_cli(self, prompt: str) -> str:
-        try:
-            result = subprocess.run(
-                ["claude", "-p", prompt, "--output-format", "json"],
-                capture_output=True,
-                text=True,
-                timeout=self.config.timeout_seconds,
-            )
-
-            if result.returncode != 0:
-                logger.error(f"Claude CLI error: {result.stderr}")
-                raise RuntimeError(f"Claude CLI failed: {result.stderr}")
-
-            response_data = json.loads(result.stdout)
-            return response_data.get("result", "")
-
-        except subprocess.TimeoutExpired:
-            raise RuntimeError("Claude CLI timed out")
-        except json.JSONDecodeError as e:
-            raise RuntimeError(f"Failed to parse Claude CLI output: {e}")
+    async def _query_ollama(self, prompt: str) -> str:
+        logger.debug("Sending request to Ollama")
+        response = await self._client.generate(self.config.model, prompt)
+        logger.debug(f"Ollama response (first 500 chars): {response[:500]}")
+        return response
 
     def _parse_response(self, job_id: str, response: str) -> MatchResult:
         try:
             response = response.strip()
+            logger.debug(f"Parsing response for job {job_id}: {response[:300]}...")
+
             if response.startswith("```"):
                 lines = response.split("\n")
                 response = "\n".join(lines[1:-1])
+                logger.debug("Stripped markdown code fence from response")
 
             data = json.loads(response)
+            logger.debug(f"Parsed JSON data: score={data.get('score')}")
 
             return MatchResult(
                 job_id=job_id,
@@ -141,8 +158,10 @@ Respond ONLY with valid JSON (no markdown, no explanation outside JSON):
             )
 
         except json.JSONDecodeError as e:
-            logger.warning(f"Failed to parse Claude response: {e}")
+            logger.warning(f"Failed to parse response as JSON: {e}")
+            logger.warning(f"Response was: {response[:500]}")
             score = self._extract_score_fallback(response)
+            logger.info(f"Fallback score extraction got: {score}")
             return MatchResult(
                 job_id=job_id,
                 score=score,
@@ -150,8 +169,6 @@ Respond ONLY with valid JSON (no markdown, no explanation outside JSON):
             )
 
     def _extract_score_fallback(self, response: str) -> float:
-        import re
-
         patterns = [
             r'"score"\s*:\s*([\d.]+)',
             r"score\s*[:=]\s*([\d.]+)",

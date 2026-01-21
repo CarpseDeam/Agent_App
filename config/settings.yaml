@@ -10,12 +10,19 @@ scraping:
     - "Platform Engineer remote"
     - "Infrastructure Engineer remote"
   max_results_per_query: 25
-  headless: true
+  headless: false
+  sources:
+    - linkedin
+    - dice
+    - hiringcafe
 
 matching:
   high_score_threshold: 0.75
   minimum_score_threshold: 0.4
-  claude_delay_seconds: 2
+  model: "gemma3:12b"
+  ollama_url: "http://localhost:11434"
+  request_delay_seconds: 2
+  timeout_seconds: 120
 
 notifications:
   enabled: true
@@ -26,7 +33,7 @@ database:
   path: "data/jobs.db"
 
 browser:
-  user_data_dir: "C:/Users/carps/AppData/Local/Google/Chrome/User Data"
+  user_data_dir: "C:/Projects/Agent_App/data/chrome_profile"
   channel: "chrome"
 
 logging:
@@ -41,10 +48,10 @@ apply:
     email: "meadk989@gmail.com"
     phone: "580-301-3358"
     location: "Lorain, OH (Remote)"
-    linkedin_url: ""
-    github_url: ""
+    linkedin_url: "https://www.linkedin.com/in/kori-mead-859b20355/"
+    github_url: "https://github.com/CarpseDeam"
     website_url: ""
-    resume_path: ""
+    resume_path: "C:/Projects/Agent_App/kori_mead_resume-4.pdf"
     work_authorization: "Authorized to work in the United States"
     sponsorship_required: false
     salary_expectation_min: 100000
