@@ -1,0 +1,153 @@
+name: "User Name"
+email: "user@example.com"
+phone: "(555) 555-5555"
+github: "https://github.com/username"
+linkedin: "https://linkedin.com/in/username"
+
+summary: |
+  Python Systems Engineer with non-traditional path from electrician/Air Force to enterprise ML infrastructure.
+  Proven ability to build high-availability systems handling 25,000+ concurrent users, stabilize mission-critical
+  AI pipelines for enterprise clients, and develop production ML tooling. Strong systematic debugging mindset
+  from electrical troubleshooting background translates to reliability-focused software engineering.
+
+capabilities:
+  - name: "High-Scale Distributed Systems"
+    evidence:
+      - "Built backends supporting ~25,000 concurrent users"
+      - "Designed systems for high availability and fault tolerance"
+    transferable_to:
+      - "Backend Engineering"
+      - "Platform Engineering"
+      - "Site Reliability Engineering"
+
+  - name: "Data Engineering & ETL"
+    evidence:
+      - "Stabilized AI ingestion pipelines for $100M enterprise client at Mercor"
+      - "Built self-healing pipelines with circuit breaker patterns"
+      - "SQL-driven dashboards with Snowflake and Hex"
+    transferable_to:
+      - "Data Engineering"
+      - "ML Engineering"
+      - "Analytics Engineering"
+
+  - name: "API Design & Performance"
+    evidence:
+      - "FastAPI services with sub-200ms latency requirements"
+      - "Pydantic-based data validation"
+      - "RESTful API design patterns"
+    transferable_to:
+      - "Backend Engineering"
+      - "API Development"
+      - "Microservices"
+
+  - name: "ML Infrastructure & MLOps"
+    evidence:
+      - "Commercial AI labeling platform (Snowball) with YOLOv8 integration"
+      - "Real-time sports data infrastructure (EdgeAI)"
+      - "AI pipeline stabilization and monitoring"
+    transferable_to:
+      - "MLOps Engineering"
+      - "ML Platform Engineering"
+      - "AI Infrastructure"
+
+  - name: "Reliability Engineering"
+    evidence:
+      - "Self-healing pipelines with circuit breakers"
+      - "Systematic debugging from electrical troubleshooting background"
+      - "High-availability system design"
+    transferable_to:
+      - "Site Reliability Engineering"
+      - "Platform Engineering"
+      - "DevOps"
+
+  - name: "Web Scraping & Automation"
+    evidence:
+      - "Resilient scraping with Selenium and undetected-chromedriver"
+      - "Anti-detection techniques for reliable data collection"
+      - "Automated data pipelines"
+    transferable_to:
+      - "Data Engineering"
+      - "Automation Engineering"
+
+  - name: "Database Design & SQL"
+    evidence:
+      - "PostgreSQL and Snowflake expertise"
+      - "SQLAlchemy ORM proficiency"
+      - "Query optimization for analytics dashboards"
+    transferable_to:
+      - "Backend Engineering"
+      - "Data Engineering"
+      - "Analytics"
+
+experience:
+  - title: "Python Systems Engineer"
+    company: "Mercor"
+    start_date: "2025-04"
+    end_date: "2025-09"
+    highlights:
+      - "Stabilized AI ingestion pipelines for $100M enterprise client"
+      - "Built FastAPI services with sub-200ms latency requirements"
+      - "Created SQL-driven dashboards using Snowflake and Hex"
+      - "Implemented self-healing pipelines with circuit breaker patterns"
+
+  - title: "Independent Systems Developer"
+    company: "Self-Employed"
+    start_date: "2021-01"
+    end_date: "2025-03"
+    highlights:
+      - "Built high-availability backends for ~25,000 concurrent users"
+      - "Developed Snowball - commercial AI labeling platform with YOLOv8"
+      - "Implemented resilient web scraping with Selenium/undetected-chromedriver"
+      - "Integrated Stripe payment processing"
+
+projects:
+  - name: "EdgeAI"
+    description: "Real-time sports data infrastructure"
+    technologies:
+      - "Python"
+      - "AsyncIO"
+      - "Real-time data processing"
+
+  - name: "Snowball Annotator"
+    description: "ML data labeling platform with YOLOv8 integration"
+    technologies:
+      - "Python"
+      - "YOLOv8"
+      - "Computer Vision"
+      - "Web Application"
+
+skills:
+  expert:
+    - "Python"
+    - "FastAPI"
+    - "Pydantic"
+    - "SQLAlchemy"
+    - "AsyncIO"
+  proficient:
+    - "PostgreSQL"
+    - "Snowflake"
+    - "AWS S3/Boto3"
+    - "Docker"
+    - "Selenium"
+  familiar:
+    - "Redis"
+    - "Kubernetes"
+    - "CI/CD"
+
+target_roles:
+  - "Python Backend Engineer"
+  - "Python Developer"
+  - "Backend Engineer"
+  - "Data Engineer"
+  - "ML Engineer"
+  - "Platform Engineer"
+  - "Infrastructure Engineer"
+  - "Site Reliability Engineer"
+  - "Software Engineer"
+
+deal_breakers:
+  - "Onsite only (no remote option)"
+  - "Requires active security clearance"
+  - "Requires 5+ years in specific framework"
+  - "Unpaid or equity-only compensation"
+  - "Requires relocation without assistance"

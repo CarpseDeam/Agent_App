@@ -1,0 +1,58 @@
+scraping:
+  interval_seconds: 1800
+  pages_per_search: 1
+  stagger_delay_seconds: 30
+  page_load_delay_seconds: 3
+  queries:
+    - "Python remote"
+    - "Backend Engineer remote"
+    - "Data Engineer remote"
+    - "Platform Engineer remote"
+    - "Infrastructure Engineer remote"
+  max_results_per_query: 25
+  headless: true
+
+matching:
+  high_score_threshold: 0.75
+  minimum_score_threshold: 0.4
+  claude_delay_seconds: 2
+
+notifications:
+  enabled: true
+  high_score_threshold: 0.75
+  sound: true
+
+database:
+  path: "data/jobs.db"
+
+browser:
+  user_data_dir: "C:/Users/carps/AppData/Local/Google/Chrome/User Data"
+  channel: "chrome"
+
+logging:
+  level: "INFO"
+  file: "data/agent.log"
+  rotation: "10 MB"
+  retention: "7 days"
+
+apply:
+  defaults:
+    full_name: "Kori Mead"
+    email: "meadk989@gmail.com"
+    phone: "580-301-3358"
+    location: "Lorain, OH (Remote)"
+    linkedin_url: ""
+    github_url: ""
+    website_url: ""
+    resume_path: ""
+    work_authorization: "Authorized to work in the United States"
+    sponsorship_required: false
+    salary_expectation_min: 100000
+    salary_expectation_max: 150000
+    years_experience: 4
+    willing_to_relocate: false
+    notice_period: "Immediately available"
+
+performance:
+  cpu_throttle: true
+  max_concurrent_tabs: 1
